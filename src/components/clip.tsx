@@ -16,11 +16,14 @@ export function Clip({
   name,
   className = "",
   focus = "50% 50%",
+  eager = false,
 }: {
   name: ClipName;
   className?: string;
   /** Part of the picture to keep in view when it is cropped, as a CSS object-position. */
   focus?: string;
+  /** Set for clips at the top of a page, so their still loads right away. */
+  eager?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
@@ -49,6 +52,7 @@ export function Clip({
         alt=""
         width={432}
         height={768}
+        loading={eager ? "eager" : "lazy"}
         className={fit}
         style={{ objectPosition: focus }}
       />

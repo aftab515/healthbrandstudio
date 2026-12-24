@@ -8,16 +8,14 @@ import { Clip, type ClipName } from "@/components/clip";
 import { ReelGallery } from "@/components/reel-gallery";
 import { ServiceStack } from "@/components/service-stack";
 import { CONSULTATION } from "@/lib/consultation-config";
+import { services } from "@/lib/services";
+import { INSTAGRAM, jsonLd, ORG_ID, pageMeta, SITE_NAME, SITE_URL, wa } from "@/lib/site";
 import dentalClinic from "@/assets/dental-clinic.webp";
 import logoAsset from "@/assets/hbs-mark.webp";
 
-// The phone number and email live in consultation-config.ts, so both pages always show the same ones.
-const WA_NUMBER = CONSULTATION.whatsappNumber;
+// The phone number and email live in consultation-config.ts, so every page always shows the same ones.
 const WA_DISPLAY = CONSULTATION.whatsappDisplay;
 const EMAIL = CONSULTATION.email;
-const INSTAGRAM = "https://www.instagram.com/healthbrandofficial/";
-/** A WhatsApp link that opens a chat with this message already typed. */
-const wa = (msg: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 const WA_DEFAULT = wa(
   "Hello HealthBrand Studio, I'd like to discuss digital branding for my healthcare practice.",
 );
@@ -25,52 +23,43 @@ const WA_DEFAULT = wa(
 // Page title, Google description, link preview and business details for search engines.
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "HealthBrand Studio — Healthcare Digital Branding Agency, Faisalabad" },
-      {
-        name: "description",
-        content:
-          "Healthcare digital branding, social media management and personal branding for doctors, clinics and hospitals. Based in Faisalabad, Pakistan.",
-      },
-      { property: "og:title", content: "HealthBrand Studio — Healthcare Digital Branding" },
-      {
-        property: "og:description",
-        content: "Healthcare digital branding, social media management and personal branding for doctors, clinics and hospitals. Based in Faisalabad, Pakistan.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://aftab515.github.io/healthbrandstudio/" },
-      { property: "og:image", content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "HealthBrand Studio — Healthcare Digital Branding Agency" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg" },
-    ],
+    ...pageMeta({
+      title: "Healthcare Branding Agency in Faisalabad | HealthBrand Studio",
+      description:
+        "Healthcare branding agency in Faisalabad, Pakistan. Social media management, personal branding, reels and ads for doctors, clinics and hospitals.",
+      path: "",
+    }),
     scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "ProfessionalService",
-          "@id": "https://aftab515.github.io/healthbrandstudio/#organization",
-          name: "HealthBrand Studio",
-          url: "https://aftab515.github.io/healthbrandstudio/",
-          logo: "https://aftab515.github.io/healthbrandstudio/logo.png",
-          image: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg",
-          address: { "@type": "PostalAddress", addressLocality: "Faisalabad", addressCountry: "PK" },
-          sameAs: [INSTAGRAM],
-          email: EMAIL,
-          telephone: WA_DISPLAY,
-          description: "Healthcare digital branding, social media management and personal branding for doctors, clinics and hospitals. Based in Faisalabad, Pakistan.",
-        }),
-      },
+      jsonLd({
+        "@graph": [
+          { "@type": "WebSite", "@id": `${SITE_URL}#website`, name: SITE_NAME, url: SITE_URL, publisher: { "@id": ORG_ID } },
+          {
+            "@type": "ProfessionalService",
+            "@id": ORG_ID,
+            name: SITE_NAME,
+            alternateName: "HealthBrand Official",
+            url: SITE_URL,
+            logo: `${SITE_URL}logo.png`,
+            image: `${SITE_URL}og-cover.jpg`,
+            email: EMAIL,
+            telephone: WA_DISPLAY,
+            description:
+              "Healthcare branding agency for doctors, clinics, hospitals and healthcare brands, based in Faisalabad, Pakistan.",
+            address: { "@type": "PostalAddress", addressLocality: "Faisalabad", addressRegion: "Punjab", addressCountry: "PK" },
+            areaServed: { "@type": "Country", name: "Pakistan" },
+            sameAs: [INSTAGRAM],
+            hasOfferCatalog: {
+              "@type": "OfferCatalog",
+              name: "Healthcare branding services",
+              itemListElement: services.map((x) => ({
+                "@type": "Offer",
+                itemOffered: { "@type": "Service", name: x.t, url: `${SITE_URL}services/${x.slug}/` },
+              })),
+            },
+          },
+        ],
+      }),
     ],
-    links: [
-  {
-    rel: "canonical",
-    href: "https://aftab515.github.io/healthbrandstudio/",
-  },
-],
   }),
   component: Index,
 });
@@ -105,87 +94,6 @@ const specialties = [
   "Psychologists",
   "Medicine Specialists",
   "Skin & Hair Clinics",
-];
-
-// The six service panels. Colours and pictures are in components/service-stack.tsx, in the same order.
-const services = [
-  {
-    n: "01",
-    t: "Healthcare Social Media Management",
-    i: [
-      "Social media strategy",
-      "Monthly content planning",
-      "Professional post design",
-      "Publishing and scheduling",
-      "Reels strategy",
-      "Engagement management",
-      "Performance reporting",
-    ],
-  },
-  {
-    n: "02",
-    t: "Doctor Personal Branding",
-    i: [
-      "Personal brand strategy",
-      "Content positioning",
-      "Educational content",
-      "Professional profile development",
-      "Thought-leadership content",
-      "Digital authority building",
-    ],
-  },
-  {
-    n: "03",
-    t: "Healthcare Content Creation",
-    i: [
-      "Educational posts",
-      "Social media carousels",
-      "Patient-awareness content",
-      "Reels",
-      "Healthcare campaigns",
-      "Infographics",
-      "Content writing",
-    ],
-  },
-  {
-    n: "04",
-    t: "Video Production & Editing",
-    i: [
-      "Doctor interviews",
-      "Educational videos",
-      "Clinic introduction videos",
-      "Reels",
-      "Awareness videos",
-      "Professional editing",
-      "Captions and subtitles",
-    ],
-  },
-  {
-    n: "05",
-    t: "Clinic & Hospital Brand Identity",
-    i: [
-      "Logo and visual identity",
-      "Color systems",
-      "Typography",
-      "Brand guidelines",
-      "Social media identity",
-      "Marketing collateral",
-      "Digital communication materials",
-    ],
-  },
-  {
-    n: "06",
-    t: "Digital Marketing & Advertising",
-    i: [
-      "Meta advertising",
-      "Facebook & Instagram campaigns",
-      "Campaign strategy",
-      "Audience research",
-      "Ad creative development",
-      "Campaign optimization",
-      "Performance tracking",
-    ],
-  },
 ];
 
 // Example Instagram grid in Concept 01.
@@ -391,6 +299,10 @@ function Index() {
           <h2 className="mx-auto mb-10 max-w-4xl px-1 text-center font-display text-[2.6rem] font-light leading-[0.98] tracking-[-0.03em] text-balance sm:mb-16 sm:text-7xl">
             <Words>Six ways we build <span className="italic text-emerald">your brand.</span></Words>
           </h2>
+          <p className="mx-auto -mt-5 mb-10 max-w-2xl px-1 text-center text-base leading-relaxed text-ink-soft sm:-mt-8 sm:mb-16 sm:text-lg">
+            Digital branding and marketing services for doctors, clinics and hospitals, from our studio
+            in Faisalabad, Pakistan.
+          </p>
           <ServiceStack services={services} ask={(t) => wa(`Hello HealthBrand Studio, I'd like to ask about ${t}.`)} />
           <p className="mx-auto mt-10 max-w-2xl px-1 text-center text-[13px] text-ink-soft md:mt-14">
             We focus on communication quality and consistency. We do not promise patients,
@@ -700,7 +612,7 @@ function Index() {
           <div className="min-w-0 col-span-full lg:col-span-4">
             <Label>Questions</Label>
             <h2 className="font-display text-[2.6rem] sm:text-6xl font-light mt-5 leading-[0.98] tracking-[-0.03em]">
-              <Words>Before we <span className="italic">start.</span></Words>
+              <Words>Questions doctors <span className="italic">ask us.</span></Words>
             </h2>
           </div>
           <div className="min-w-0 col-span-full lg:col-span-8 divide-y divide-line border-y border-line">
@@ -748,6 +660,9 @@ function Index() {
             <a href={WA_DEFAULT} target="_blank" rel="noreferrer" className="hover:text-ink transition-colors">{WA_DISPLAY}</a> ·{" "}
             <a href={`mailto:${EMAIL}`} className="hover:text-ink transition-colors">{EMAIL}</a>
           </span>
+          <nav aria-label="Services" className="flex w-full flex-wrap gap-x-5 gap-y-3 border-t border-line pt-5">
+            {services.map((x) => <a key={x.slug} href={`${import.meta.env.BASE_URL}services/${x.slug}/`} className="link-line hover:text-ink">{x.t}</a>)}
+          </nav>
           <nav aria-label="Footer" className="flex w-full flex-wrap gap-x-5 gap-y-3 border-t border-line pt-5">
             {NAV.map(([l, h]) => <a key={h} href={h} className="link-line hover:text-ink">{l}</a>)}
             <ConsultationLink className="link-line hover:text-ink">Book a consultation</ConsultationLink>

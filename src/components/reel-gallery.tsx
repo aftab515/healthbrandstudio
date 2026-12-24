@@ -90,7 +90,7 @@ export function ReelGallery() {
       >
         {CARDS.map((r, i) => (
           <div key={i} className="gallery-card" style={{ transform: place(wrap(i)) }}>
-            <Clip name={r.clip} />
+            <Clip name={r.clip} eager />
             <div className="absolute inset-0 bg-gradient-to-t from-emerald-deep via-emerald-deep/10 via-45% to-transparent" />
             <div className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">{r.tag}</p>

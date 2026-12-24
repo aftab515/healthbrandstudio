@@ -2,8 +2,7 @@ import { type ReactNode } from "react";
 import dentalClinic from "@/assets/dental-clinic.webp";
 import { Clip } from "@/components/clip";
 import { stagger } from "@/components/motion";
-
-type Service = { n: string; t: string; i: string[] };
+import type { Service } from "@/lib/services";
 
 const LOOKS = [
   { panel: "bg-emerald text-paper", chip: "border-paper/25", accent: "text-gold" },
@@ -37,15 +36,17 @@ export function ServiceStack({ services, ask }: { services: Service[]; ask: (s: 
                   </li>
                 ))}
               </ul>
-              <a
-                href={ask(s.t)}
-                target="_blank"
-                rel="noreferrer"
-                className="group mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium"
-              >
-                <span className="link-line">Ask about this service</span>
-                <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-              </a>
+              <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-5 text-sm font-medium">
+                <a href={`${import.meta.env.BASE_URL}services/${s.slug}/`} className="group inline-flex items-center gap-2">
+                  <span className="link-line">
+                    About this service<span className="sr-only">: {s.t}</span>
+                  </span>
+                  <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+                </a>
+                <a href={ask(s.t)} target="_blank" rel="noreferrer" className="link-line opacity-80">
+                  Ask on WhatsApp
+                </a>
+              </div>
             </div>
             <div aria-hidden className="relative h-40 min-w-0 overflow-hidden rounded-2xl sm:h-64 lg:h-full lg:rounded-3xl">
               {VISUALS[k]}
