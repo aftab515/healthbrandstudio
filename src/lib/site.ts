@@ -4,6 +4,7 @@ import { CONSULTATION } from "./consultation-config";
 export const SITE_URL = "https://aftab515.github.io/healthbrandstudio/";
 export const SITE_NAME = "HealthBrand Studio";
 export const INSTAGRAM = "https://www.instagram.com/healthbrandofficial/";
+export const FACEBOOK = "https://www.facebook.com/profile.php?id=61595028506214";
 export const ORG_ID = `${SITE_URL}#organization`;
 
 /** A WhatsApp link that opens a chat with this message already typed. */
