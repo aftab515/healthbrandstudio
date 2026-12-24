@@ -9,7 +9,7 @@ import { ReelGallery } from "@/components/reel-gallery";
 import { ServiceStack } from "@/components/service-stack";
 import { CONSULTATION } from "@/lib/consultation-config";
 import { services } from "@/lib/services";
-import { INSTAGRAM, jsonLd, ORG_ID, pageMeta, SITE_NAME, SITE_URL, wa } from "@/lib/site";
+import { FACEBOOK, INSTAGRAM, jsonLd, ORG_ID, pageMeta, SITE_NAME, SITE_URL, wa } from "@/lib/site";
 import dentalClinic from "@/assets/dental-clinic.webp";
 import logoAsset from "@/assets/hbs-mark.webp";
 
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
               "Healthcare branding agency for doctors, clinics, hospitals and healthcare brands, based in Faisalabad, Pakistan.",
             address: { "@type": "PostalAddress", addressLocality: "Faisalabad", addressRegion: "Punjab", addressCountry: "PK" },
             areaServed: { "@type": "Country", name: "Pakistan" },
-            sameAs: [INSTAGRAM],
+            sameAs: [INSTAGRAM, FACEBOOK],
             hasOfferCatalog: {
               "@type": "OfferCatalog",
               name: "Healthcare branding services",
@@ -667,6 +667,7 @@ function Index() {
             {NAV.map(([l, h]) => <a key={h} href={h} className="link-line hover:text-ink">{l}</a>)}
             <ConsultationLink className="link-line hover:text-ink">Book a consultation</ConsultationLink>
             <a href={INSTAGRAM} target="_blank" rel="noreferrer" className="link-line hover:text-ink">Instagram</a>
+            <a href={FACEBOOK} target="_blank" rel="noreferrer" className="link-line hover:text-ink">Facebook</a>
           </nav>
         </div>
       </footer>
