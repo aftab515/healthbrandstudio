@@ -142,6 +142,9 @@
 }
 
 /* Premium motion layer */
+main :is(h1, h2) {
+  overflow-wrap: normal;
+}
 header {
   animation: drop 700ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
 }
@@ -272,45 +275,6 @@ html {
     transform: scaleX(0);
   }
 }
-.hero-panel {
-  animation: panel-in 1200ms cubic-bezier(0.22, 0.8, 0.2, 1) 250ms both;
-}
-@keyframes panel-in {
-  from {
-    clip-path: inset(100% 0 0 0 round 40px);
-  }
-  to {
-    clip-path: inset(0 round 32px);
-  }
-}
-.float {
-  animation: float 7s ease-in-out infinite;
-}
-.float-late {
-  animation-delay: -3.5s;
-}
-@keyframes float {
-  50% {
-    translate: 0 -12px;
-  }
-}
-.tilt {
-  transition: transform 600ms cubic-bezier(0.22, 0.8, 0.2, 1);
-}
-.tilt-near {
-  transform: perspective(900px) rotateY(calc(var(--mx, 0) * 10deg)) rotateX(calc(var(--my, 0) * -8deg));
-}
-.tilt-far {
-  transform: translate(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 22px));
-}
-.ken-burns {
-  animation: ken-burns 14s ease-in-out infinite alternate;
-}
-@keyframes ken-burns {
-  to {
-    transform: scale(1.1) translateY(-1.5%);
-  }
-}
 .caption-in {
   animation: caption-in 450ms ease-out both;
 }
@@ -348,12 +312,204 @@ div.shine::after {
   }
 }
 
-/* Moving list of specialties */
-.marquee {
-  display: flex;
+/* Curved row of playing reels in the hero */
+.gallery {
+  --card: clamp(176px, 21vw, 340px);
+  --step: calc(var(--card) * 1.08);
+  margin-top: clamp(1rem, 2vw, 2rem);
+  padding-block: 1.5rem 3rem;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  perspective: 1300px;
+  animation: gallery-in 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms both;
 }
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+    transform: translateY(120px);
+  }
+}
+.gallery-track {
+  position: relative;
+  height: calc(var(--card) * 1.6);
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.gallery-track:active {
+  cursor: grabbing;
+}
+.gallery-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--card);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--emerald);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7);
+  backface-visibility: hidden;
+}
+
+/* Gold band under the hero */
+.band {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  width: 104%;
+  margin: -1.25rem 0 0 -2%;
+  overflow: hidden;
+  rotate: -1.4deg;
+}
+.band .marquee-track {
+  --gap-x: 1.5rem;
+  gap: var(--gap-x);
+  padding-right: var(--gap-x);
+}
+@media (min-width: 640px) {
+  .band .marquee-track {
+    --gap-x: 2.5rem;
+  }
+}
+.cross {
+  width: 0.55em;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(var(--emerald), var(--emerald)) center / 100% 32% no-repeat,
+    linear-gradient(var(--emerald), var(--emerald)) center / 32% 100% no-repeat;
+  animation: spin 9s linear infinite;
+}
+
+/* Audience photos: the one you point at opens up */
+.audience {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 14rem;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--emerald);
+}
+.audience img,
+.audience video {
+  transition: scale 900ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.audience:hover img,
+.audience:hover video {
+  scale: 1.06;
+}
+@media (min-width: 640px) {
+  .audience {
+    height: 22rem;
+  }
+}
+@media (min-width: 1024px) {
+  .audience {
+    height: auto;
+    flex: 1 1 0;
+    transition: flex-grow 700ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  .audience:hover,
+  .audience:first-child {
+    flex-grow: 2.3;
+  }
+  .audience:hover ~ .audience,
+  :has(> .audience:hover) > .audience:first-child:not(:hover) {
+    flex-grow: 1;
+  }
+  /* Fixed width, so the text doesn't reflow while its card opens. */
+  .audience-text {
+    width: 20rem;
+    transition: opacity 400ms ease;
+  }
+  .audience:not(:first-child, :hover) .audience-text,
+  :has(> .audience:hover) > .audience:first-child:not(:hover) .audience-text {
+    opacity: 0;
+  }
+}
+
+/* Service panels pile up. Short screens skip the pinning, so nothing gets cut off. */
+.stack-panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 28px;
+  box-shadow: 0 -18px 50px -30px rgb(0 0 0 / 0.45);
+}
+@media (min-height: 660px) {
+  .stack-panel {
+    position: sticky;
+    top: calc(68px + var(--i) * 9px);
+  }
+}
+@media (min-width: 640px) {
+  .stack-panel {
+    padding: 2.5rem;
+    border-radius: 36px;
+  }
+}
+@media (min-width: 1024px) {
+  .stack-panel {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 3rem;
+    height: min(600px, calc(100vh - 150px));
+    min-height: 480px;
+    padding: 3rem;
+  }
+}
+.pulse-cell {
+  animation: pulse-cell 4s ease-in-out calc(var(--i) * 180ms) infinite;
+}
+@keyframes pulse-cell {
+  50% {
+    scale: 0.9;
+    opacity: 0.75;
+  }
+}
+.fan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.fan-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 78%;
+  aspect-ratio: 4 / 5;
+  padding: 0.75rem;
+  overflow-wrap: normal;
+  border-radius: 16px;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.5);
+  animation: fan 5s ease-in-out infinite alternate;
+}
+@keyframes fan {
+  from {
+    transform: translateX(calc(var(--i) * 48%)) rotate(calc(var(--i) * 6deg));
+  }
+  to {
+    transform: translateX(calc(var(--i) * 88%)) rotate(calc(var(--i) * 12deg));
+  }
+}
+
+/* Contact footage fades into the background */
+.contact-clip {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(100%, 760px);
+  opacity: 0.2;
+  mask-image: linear-gradient(90deg, transparent, black 70%);
+}
+@media (min-width: 1024px) {
+  .contact-clip {
+    opacity: 0.42;
+  }
+}
+
 .marquee-track {
   display: flex;
   flex-shrink: 0;
@@ -361,7 +517,7 @@ div.shine::after {
   padding-right: 1.5rem;
   animation: marquee 38s linear infinite;
 }
-.marquee:hover .marquee-track {
+.band:hover .marquee-track {
   animation-play-state: paused;
 }
 @keyframes marquee {
@@ -392,22 +548,6 @@ div.shine::after {
   transform-origin: top;
 }
 
-.service {
-  position: relative;
-}
-.service::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 2px;
-  background: var(--gold);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 700ms cubic-bezier(0.22, 0.8, 0.2, 1);
-}
-.service:hover::before {
-  transform: scaleX(1);
-}
 .link-line {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition:
@@ -491,13 +631,14 @@ div.shine::after {
   ::view-transition-new(root) {
     animation: none !important;
   }
-  .marquee {
-    mask-image: none;
-  }
   .marquee-track {
     flex-shrink: 1;
     flex-wrap: wrap;
     padding-right: 0;
+  }
+  .band .marquee-track {
+    justify-content: center;
+    width: 100%;
   }
   .marquee-track[aria-hidden],
   .playhead {

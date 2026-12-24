@@ -1,8 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { stagger, usePageMotion, usePlayback, Words } from "@/components/motion";
-import reelDoctor from "@/assets/reel-doctor.webp";
+import avatar from "@/assets/clips/avatar.webp";
+import hospital from "@/assets/clips/hospital.webp";
+import { Clip, type ClipName } from "@/components/clip";
+import { ReelGallery } from "@/components/reel-gallery";
+import { ServiceStack } from "@/components/service-stack";
 import dentalClinic from "@/assets/dental-clinic.webp";
 import logoAsset from "@/assets/hbs-mark.webp";
 
@@ -31,12 +35,12 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://aftab515.github.io/healthbrandstudio/" },
-      { property: "og:image", content: "https://aftab515.github.io/healthbrandstudio/og-cover.png" },
+      { property: "og:image", content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "HealthBrand Studio — Healthcare Digital Branding Agency" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://aftab515.github.io/healthbrandstudio/og-cover.png" },
+      { name: "twitter:image", content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg" },
     ],
     scripts: [
       {
@@ -48,7 +52,7 @@ export const Route = createFileRoute("/")({
           name: "HealthBrand Studio",
           url: "https://aftab515.github.io/healthbrandstudio/",
           logo: "https://aftab515.github.io/healthbrandstudio/logo.png",
-          image: "https://aftab515.github.io/healthbrandstudio/og-cover.png",
+          image: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg",
           address: { "@type": "PostalAddress", addressLocality: "Faisalabad", addressCountry: "PK" },
           sameAs: [INSTAGRAM],
           email: EMAIL,
@@ -254,13 +258,13 @@ function Phone({ children, className = "" }: { children: ReactNode; className?: 
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 
 /* A reel mock-up that plays while it is on screen: the time, bar and captions move together. */
-function ReelScreen({ title, captions, start, length }: { title: string; captions: string[]; start: number; length: number }) {
+function ReelScreen({ clip, title, captions, start, length }: { clip: ClipName; title: string; captions: string[]; start: number; length: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const t = usePlayback(ref, start, length);
   const line = Math.min(captions.length - 1, Math.floor((t / (length + 1)) * captions.length));
   return (
     <div ref={ref} className="absolute inset-0">
-      <img src={reelDoctor} alt="Example of an educational healthcare reel" width={576} height={1008} loading="lazy" className="ken-burns absolute inset-0 size-full object-cover" />
+      <Clip name={clip} className="absolute inset-0" />
       <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/5 via-45% to-ink/85" />
       <div className="absolute top-8 left-3 right-3 flex items-center justify-between">
         <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-paper/90">Reel</span>
@@ -287,14 +291,6 @@ function ReelScreen({ title, captions, start, length }: { title: string; caption
   );
 }
 
-/* Hero artwork follows the pointer slightly. Touch screens only get the gentle float. */
-function tiltHero(e: PointerEvent<HTMLElement>) {
-  if (e.pointerType !== "mouse") return;
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", String((e.clientX - r.left) / r.width - 0.5));
-  e.currentTarget.style.setProperty("--my", String((e.clientY - r.top) / r.height - 0.5));
-}
-
 function Index() {
   usePageMotion();
   return (
@@ -303,107 +299,86 @@ function Index() {
 
       <main>
         {/* Hero */}
-        <section onPointerMove={tiltHero} className="max-w-[1320px] mx-auto px-4 sm:px-6 md:px-8 pt-12 sm:pt-16 md:pt-20 lg:pt-24 pb-20 md:pb-24 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-12 lg:gap-10 items-center">
-          <div className="min-w-0 col-span-full lg:col-span-7">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 mb-6 sm:mb-8 rise">
-              <span className="draw-x h-px w-7 shrink-0 bg-gold" />
-              <Label className="leading-relaxed">HealthBrand Studio · Healthcare Digital Branding Agency</Label>
-            </div>
-            <h1 className="font-display text-[clamp(2.25rem,11vw,2.65rem)] font-light leading-[0.98] tracking-tight text-balance words-now sm:text-6xl lg:text-7xl xl:text-[6.25rem]">
-              <Words>Building digital brands for a <span className="italic text-emerald">healthier</span> tomorrow.</Words>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-soft rise rise-2 sm:mt-8 sm:text-[17px]">
-              Based in Faisalabad, Pakistan, we help doctors, clinics, hospitals and healthcare brands
-              with social media management, personal branding and healthcare content creation.
+        <section className="hero glow -mt-[65px] bg-emerald-deep pt-24 text-paper sm:pt-28 md:-mt-[73px] md:pt-28">
+          <div className="mx-auto max-w-[1320px] px-4 text-center sm:px-6 md:px-8">
+            <p className="rise font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] text-gold sm:text-xs">
+              Healthcare Digital Branding Agency · Faisalabad
             </p>
-            <div className="mt-8 grid gap-3 rise rise-2 sm:mt-10 sm:flex sm:flex-wrap">
-              <a href={WA_DEFAULT} target="_blank" rel="noreferrer" className="bg-emerald text-paper rounded-full px-6 py-4 text-center text-sm font-medium shine hover:bg-emerald-deep transition-colors sm:px-7">
+            <h1 className="words-now mx-auto mt-5 max-w-[13ch] font-display text-[clamp(2.75rem,13vw,4rem)] font-light leading-[0.94] tracking-[-0.035em] text-balance sm:mt-5 sm:max-w-none sm:text-[clamp(3.75rem,7.4vw,8rem)]">
+              <Words>Building digital brands for a <span className="italic text-gold">healthier</span> tomorrow.</Words>
+            </h1>
+            <p className="rise rise-2 mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-paper/75 sm:mt-6 sm:text-lg">
+              Social media management, personal branding and healthcare content for doctors, clinics,
+              hospitals and healthcare brands.
+            </p>
+            <div className="rise rise-3 mt-6 flex justify-center gap-2.5 sm:mt-7 sm:gap-3">
+              <a href={WA_DEFAULT} target="_blank" rel="noreferrer" className="shine rounded-full bg-gold px-5 py-4 text-sm font-medium text-ink sm:px-8 sm:py-4 sm:text-base">
                 Start a Conversation
               </a>
-              <a href="#services" className="border border-ink/20 rounded-full px-6 py-4 text-center text-sm hover:border-ink transition-colors sm:px-7">
-                Explore Our Services
+              <a href="#services" className="rounded-full border border-paper/35 px-5 py-4 text-sm transition-colors hover:border-gold hover:text-gold sm:px-8 sm:py-4 sm:text-base">
+                Our Services
               </a>
             </div>
-            <p className="mt-8 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-ink-soft sm:mt-10 sm:text-[11px] sm:tracking-[0.18em]">
-              Healthcare-Focused <span className="text-gold">•</span> Strategy-Led <span className="text-gold">•</span> Creatively Driven
-            </p>
           </div>
-          <div className="min-w-0 col-span-full lg:col-span-5 relative flex justify-center lg:justify-end rise rise-3">
-            <div className="hero-panel absolute inset-x-2 inset-y-8 rounded-[32px] bg-mint sm:inset-x-8 sm:rounded-[40px]" />
-            <div className="relative flex max-w-full items-end gap-3 py-8 sm:gap-5 sm:py-10">
-              <div className="tilt tilt-near"><div className="float">
-              <Phone className="w-[190px] rotate-[-3deg] sm:w-[210px]">
-                <ReelScreen title="Child fever: when should parents seek medical advice?" captions={["“Most fevers are the body's natural response.”", "“But some signs mean you should call your doctor.”", "“Watch how your child is eating, sleeping and playing.”"]} start={6} length={24} />
-              </Phone>
-              </div></div>
-              <div className="tilt tilt-far hidden sm:block"><div className="float float-late">
-              <div className="w-[170px] mb-10 rotate-[2deg] rounded-2xl bg-card border border-line p-3 shadow-xl">
-                <div className="shine aspect-[4/5] rounded-xl bg-emerald p-4 flex flex-col justify-between">
-                  <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-gold">Carousel · 1/5</span>
-                  <p className="font-display text-paper text-lg leading-tight">Child fever: what parents should know</p>
-                </div>
-                <div className="flex gap-1 justify-center mt-3">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <span key={i} className={`size-1.5 rounded-full ${i === 0 ? "bg-emerald" : "bg-line"}`} />
-                  ))}
-                </div>
-              </div>
-              </div></div>
-            </div>
-          </div>
+          <ReelGallery />
+          <p className="px-4 pb-10 pt-2 text-center text-[11px] text-paper/50 sm:pb-14">
+            Doctors shown here are AI-generated examples, not clients.
+          </p>
         </section>
 
+        {/* Moving band */}
+        <div className="band bg-gold text-ink">
+          {[false, true].map((copy) => (
+            <div key={String(copy)} aria-hidden={copy || undefined} className="marquee-track items-center py-4 sm:py-6">
+              {specialties.map((s) => (
+                <span key={s} className="flex items-center gap-6 whitespace-nowrap font-display text-2xl font-light tracking-tight sm:gap-10 sm:text-5xl">
+                  {s}
+                  <span className="cross" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+
         {/* Who we help */}
-        <section className="border-y border-line bg-card/50">
-          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-10">
-            <div className="min-w-0 col-span-full lg:col-span-4">
-              <Label>Who we help</Label>
-              <h2 className="font-display text-[2rem] sm:text-4xl md:text-5xl font-light mt-4 leading-tight tracking-tight"><Words>Built exclusively for <span className="italic">healthcare.</span></Words></h2>
-              <p className="mt-6 text-[15px] leading-relaxed text-ink-soft">
-                Healthcare communication requires more than good design. It requires understanding
-                expertise, credibility and trust.
-              </p>
-            </div>
-            <div className="min-w-0 col-span-full lg:col-span-8">
-              <div className="divide-y divide-line border-y border-line">
-                {audiences.map((a, i) => (
-                  <div key={a.t} className="grid grid-cols-[auto_minmax(0,1fr)] md:grid-cols-12 gap-x-4 gap-y-3 py-6 md:gap-4 md:py-7">
-                    <span className="min-w-0 md:col-span-1 font-mono text-[11px] text-gold-deep pt-1 md:pt-2">0{i + 1}</span>
-                    <h3 className="min-w-0 md:col-span-4 font-display text-xl sm:text-2xl font-light">{a.t}</h3>
-                    <p className="min-w-0 col-start-2 md:col-start-auto md:col-span-7 text-[15px] text-ink-soft leading-relaxed">{a.b}</p>
-                  </div>
-                ))}
+        <section className="mx-auto max-w-[1320px] px-4 py-20 sm:px-6 sm:py-28 md:px-8 lg:py-36">
+          <h2 className="max-w-5xl font-display text-[2.6rem] font-light leading-[0.98] tracking-[-0.03em] text-balance sm:text-7xl lg:text-8xl">
+            <Words>Built exclusively for <span className="italic text-emerald">healthcare.</span></Words>
+          </h2>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:mt-8 sm:text-lg">
+            Healthcare communication requires more than good design. It requires understanding
+            expertise, credibility and trust.
+          </p>
+          <div data-seq className="mt-10 grid gap-3 sm:mt-16 sm:grid-cols-2 lg:flex lg:h-[560px] lg:gap-4">
+            {audiences.map((a, i) => (
+              <div key={a.t} className="audience group">
+                {[
+                  <Clip name="explain" className="absolute inset-0" focus="50% 15%" />,
+                  <Clip name="clinic" className="absolute inset-0" focus="50% 15%" />,
+                  <img src={hospital} alt="" width={900} height={725} loading="lazy" className="absolute inset-0 size-full object-cover" />,
+                  <img src={dentalClinic} alt="" width={1280} height={896} loading="lazy" className="absolute inset-0 size-full object-cover" />,
+                ][i]}
+                <div className="absolute inset-0 bg-gradient-to-t from-emerald-deep via-emerald-deep/40 via-50% to-transparent" />
+                <div className="relative mt-auto w-full p-5 sm:p-7">
+                  <h3 className="font-display text-[1.75rem] font-light leading-none text-paper [overflow-wrap:normal] xl:text-[2.1rem]">{a.t}</h3>
+                  <p className="audience-text mt-3 max-w-sm text-sm leading-relaxed text-paper/80">{a.b}</p>
+                </div>
               </div>
-              <div className="marquee mt-8" data-reveal>
-                {[false, true].map((copy) => (
-                  <div key={String(copy)} aria-hidden={copy || undefined} className="marquee-track">
-                    {specialties.map((s) => (
-                      <span key={s} className="flex items-center gap-6 whitespace-nowrap text-[14px] text-ink-soft">{s}<span className="size-1 rounded-full bg-gold" /></span>
-                    ))}
-                    <span className="flex items-center gap-6 whitespace-nowrap text-[14px] italic text-ink-soft">and other medical specialists<span className="size-1 rounded-full bg-gold" /></span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 
         {/* Services */}
-        <section id="services" className="max-w-[1320px] mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24 lg:py-28">
-          <div className="max-w-3xl mb-12 md:mb-16">
-            <Label>Services</Label>
-            <h2 className="font-display text-[2rem] sm:text-4xl md:text-5xl font-light mt-4 leading-tight tracking-tight text-balance"><Words>Digital branding services for <span className="italic">healthcare professionals and organizations.</span></Words></h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-12 md:gap-y-16">
-            {services.map((s) => (
-              <ServiceCard key={s.n} {...s} />
-            ))}
-          </div>
-          <p className="mt-10 md:mt-16 text-[13px] text-ink-soft max-w-2xl">
+        <section id="services" className="mx-auto max-w-[1400px] px-3 pb-20 sm:px-6 sm:pb-28 md:px-8">
+          <h2 className="mx-auto mb-10 max-w-4xl px-1 text-center font-display text-[2.6rem] font-light leading-[0.98] tracking-[-0.03em] text-balance sm:mb-16 sm:text-7xl">
+            <Words>Six ways we build <span className="italic text-emerald">your brand.</span></Words>
+          </h2>
+          <ServiceStack services={services} ask={(t) => wa(`Hello HealthBrand Studio, I'd like to ask about ${t}.`)} />
+          <p className="mx-auto mt-10 max-w-2xl px-1 text-center text-[13px] text-ink-soft md:mt-14">
             We focus on communication quality and consistency. We do not promise patients,
             appointments, leads, revenue or medical outcomes.
           </p>
-          <p className="mt-4 text-[14px] text-emerald">
+          <p className="mt-4 text-center text-[14px] text-emerald">
             <ConsultationLink className="underline underline-offset-4">
               Discuss your healthcare branding needs in a consultation.
             </ConsultationLink>
@@ -416,7 +391,7 @@ function Index() {
              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
               <div className="min-w-0 col-span-full lg:col-span-7">
                 <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Example Content Workflow</span>
-                 <h2 className="font-display text-[2rem] sm:text-4xl md:text-5xl lg:text-6xl font-light mt-4 leading-[1.05] tracking-tight text-balance"><Words>One insight becomes a full <span className="italic">digital presence.</span></Words></h2>
+                 <h2 className="font-display text-[2.6rem] sm:text-7xl lg:text-8xl font-light mt-5 leading-[0.98] tracking-[-0.03em] text-balance"><Words>One insight becomes a full <span className="italic">digital presence.</span></Words></h2>
               </div>
               <p className="min-w-0 col-span-full lg:col-span-5 text-[15px] leading-relaxed text-paper/70">
                 One conversation with a healthcare professional can become an entire ecosystem of
@@ -456,7 +431,7 @@ function Index() {
               {/* 01 Expert video */}
               <Asset t="Expert Video" className="min-w-0 col-span-full md:col-span-6 lg:col-span-4">
                 <Phone className="w-[220px] mx-auto">
-                  <ReelScreen title="Child Fever: When Should Parents Seek Medical Advice?" captions={["“Watch how your child is behaving…”", "“…not only the number on the thermometer.”", "“If you're worried, call your doctor.”"]} start={2} length={21} />
+                  <ReelScreen clip="explain" title="Child Fever: When Should Parents Seek Medical Advice?" captions={["“Watch how your child is behaving…”", "“…not only the number on the thermometer.”", "“If you're worried, call your doctor.”"]} start={2} length={21} />
                 </Phone>
               </Asset>
 
@@ -474,7 +449,7 @@ function Index() {
               </Asset>
 
               {/* 03 Post */}
-              <Asset t="Educational Post" className="min-w-0 col-span-full md:col-span-6 lg:col-span-4">
+              <Asset t="Educational Post" className="max-md:hidden min-w-0 col-span-full md:col-span-6 lg:col-span-4">
                 <div className="rounded-xl bg-paper text-ink overflow-hidden">
                   <div className="flex items-center gap-2 p-3 border-b border-line">
                     <span className="size-7 shrink-0 rounded-full bg-emerald" />
@@ -509,7 +484,7 @@ function Index() {
               {/* 05 Short video */}
               <Asset t="Short-Form Video" className="max-md:hidden min-w-0 col-span-full md:col-span-6 lg:col-span-3">
                 <Phone className="w-[170px] mx-auto">
-                  <ReelScreen title="3 signs to call your doctor" captions={["“Your child seems unusually unwell.”", "“The fever persists.”", "“Trust your instinct as a parent.”"]} start={3} length={15} />
+                  <ReelScreen clip="call" title="3 signs to call your doctor" captions={["“Your child seems unusually unwell.”", "“The fever persists.”", "“Trust your instinct as a parent.”"]} start={3} length={15} />
                 </Phone>
               </Asset>
 
@@ -517,7 +492,7 @@ function Index() {
               <Asset t="Professional Profile Content" className="min-w-0 col-span-full">
                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-xl bg-paper text-ink p-4 sm:p-6">
                    <div className="min-w-0 col-span-full xl:col-span-4 flex items-center gap-3 sm:gap-4">
-                    <img src={reelDoctor} alt="" width={768} height={1344} loading="lazy" className="size-16 sm:size-20 shrink-0 rounded-full object-cover object-top" />
+                    <img src={avatar} alt="" width={240} height={240} loading="lazy" className="size-16 sm:size-20 shrink-0 rounded-full object-cover object-top" />
                     <div>
                       <p className="font-medium">Pediatric Specialist</p>
                       <p className="text-[12px] text-ink-soft">Child Health · Parent Education</p>
@@ -547,7 +522,7 @@ function Index() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16 items-end">
             <div className="min-w-0 col-span-full lg:col-span-7">
               <Label>Portfolio</Label>
-              <h2 className="font-display text-[2rem] sm:text-4xl md:text-6xl font-light mt-4 tracking-tight"><Words>Selected Concepts</Words></h2>
+              <h2 className="font-display text-[2.6rem] sm:text-7xl lg:text-8xl font-light mt-5 leading-[0.98] tracking-[-0.03em] text-balance"><Words>Selected Concepts</Words></h2>
               <p className="mt-5 text-[15px] text-ink-soft max-w-lg">A look at how we approach healthcare branding, content and digital communication.</p>
             </div>
             <p className="min-w-0 col-span-full lg:col-span-5 lg:text-right text-[12px] text-ink-soft italic">
@@ -564,7 +539,7 @@ function Index() {
                   <div className="absolute inset-0 pt-9 px-3 bg-card">
                     <p className="text-center text-[11px] font-medium">pediatric.specialist</p>
                     <div className="flex items-center gap-3 mt-3">
-                      <img src={reelDoctor} alt="" width={768} height={1344} loading="lazy" className="size-12 shrink-0 rounded-full object-cover object-top ring-2 ring-gold" />
+                      <img src={avatar} alt="" width={240} height={240} loading="lazy" className="size-12 shrink-0 rounded-full object-cover object-top ring-2 ring-gold" />
                       <div className="text-[9px] leading-snug text-ink-soft">
                         <p className="text-ink font-medium text-[10px]">Pediatric Specialist</p>
                         Child health education for parents. Content reviewed by the doctor.
@@ -664,7 +639,9 @@ function Index() {
               <ConceptHead small n="04" cat="Institutional Communication • Video" t="A consistent communication system for a hospital" />
               <div className="mt-8 rounded-xl border border-line bg-card p-5">
                 <div className="aspect-video min-h-36 rounded-lg bg-emerald-deep relative overflow-hidden flex items-end p-4">
-                  <p className="font-display text-paper text-xl">Meet our cardiology department</p>
+                  <Clip name="clinic" className="absolute inset-0" focus="50% 18%" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-emerald-deep/90 to-transparent to-70%" />
+                  <p className="relative font-display text-paper text-xl">Meet our cardiology department</p>
                   <div className="absolute inset-x-4 bottom-2 h-[3px] rounded-full bg-paper/20"><div className="scrub h-full bg-gold rounded-full" /></div>
                 </div>
                 <div className="relative flex gap-1 mt-3">
@@ -682,7 +659,7 @@ function Index() {
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24 lg:py-28 grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="min-w-0 col-span-full lg:col-span-4">
               <Label>How we work</Label>
-              <h2 className="font-display text-[2rem] sm:text-4xl md:text-5xl font-light mt-4 tracking-tight leading-tight"><Words>Seven steps, <span className="italic">one brand.</span></Words></h2>
+              <h2 className="font-display text-[2.6rem] sm:text-6xl font-light mt-5 leading-[0.98] tracking-[-0.03em]"><Words>Seven steps, <span className="italic">one brand.</span></Words></h2>
               <p className="mt-6 text-[15px] text-ink-soft leading-relaxed">
                 A clear, disciplined sequence — with healthcare professionals reviewing relevant
                 content before anything is published.
@@ -692,8 +669,8 @@ function Index() {
               {process.map(([t, b], i) => (
                 <li key={t} className="grid grid-cols-[auto_minmax(0,1fr)] md:grid-cols-12 gap-x-4 gap-y-3 py-6 md:gap-4 items-baseline">
                   <span className="min-w-0 md:col-span-1 font-mono text-[11px] text-gold-deep">0{i + 1}</span>
-                  <h3 className="min-w-0 md:col-span-3 font-display text-xl font-light">{t}</h3>
-                  <p className="min-w-0 col-start-2 md:col-start-auto md:col-span-8 text-sm text-ink-soft leading-relaxed">{b}</p>
+                  <h3 className="min-w-0 md:col-span-4 font-display text-2xl sm:text-3xl font-light">{t}</h3>
+                  <p className="min-w-0 col-start-2 md:col-start-auto md:col-span-7 text-[15px] text-ink-soft leading-relaxed">{b}</p>
                 </li>
               ))}
             </ol>
@@ -704,7 +681,7 @@ function Index() {
         <section id="faq" className="max-w-[1320px] mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24 lg:py-28 grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="min-w-0 col-span-full lg:col-span-4">
             <Label>Questions</Label>
-            <h2 className="font-display text-[2rem] sm:text-4xl md:text-5xl font-light mt-4 tracking-tight leading-tight">
+            <h2 className="font-display text-[2.6rem] sm:text-6xl font-light mt-5 leading-[0.98] tracking-[-0.03em]">
               <Words>Before we <span className="italic">start.</span></Words>
             </h2>
           </div>
@@ -714,17 +691,18 @@ function Index() {
         </section>
 
         {/* Contact */}
-        <section id="contact" className="glow bg-emerald text-paper">
+        <section id="contact" className="glow bg-emerald-deep text-paper">
+          <div aria-hidden className="contact-clip"><Clip name="call" focus="50% 20%" /></div>
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24 lg:py-28 grid grid-cols-1 md:grid-cols-12 gap-10 items-end">
             <div className="min-w-0 col-span-full lg:col-span-7">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Contact</span>
-              <h2 className="font-display text-[clamp(2.25rem,11vw,2.65rem)] font-light leading-[1.02] tracking-tight mt-6 text-balance sm:text-6xl lg:text-[5.25rem]"><Words>Let's discuss your <span className="italic">brand.</span></Words></h2>
+              <h2 className="font-display text-[3.4rem] font-light leading-[0.94] tracking-[-0.035em] mt-6 text-balance sm:text-8xl lg:text-[8rem]"><Words>Let's discuss your <span className="italic">brand.</span></Words></h2>
               <p className="text-[15px] text-paper/70 leading-relaxed mt-8 max-w-md">
                 Tell us about your practice and where you'd like your digital presence to go. We'll
                 listen, ask the right questions, and tell you honestly whether we're the right fit.
               </p>
             </div>
-            <div className="min-w-0 col-span-full lg:col-span-5 flex flex-col gap-3">
+            <div className="min-w-0 col-span-full lg:col-span-5 flex flex-col gap-3 [&_a]:backdrop-blur-sm">
               <a href={WA_DEFAULT} target="_blank" rel="noreferrer" className="bg-gold text-ink rounded-full px-6 py-4 text-center text-sm font-medium shine">
                 Start a Conversation on WhatsApp
               </a>
@@ -787,36 +765,6 @@ function PlusIcon({ open, className = "" }: { open: boolean; className?: string 
       <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 bg-current" />
       <span className={`absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 bg-current transition-transform duration-300 ${open ? "" : "rotate-90"}`} />
     </span>
-  );
-}
-
-/* A full list on larger screens, a tap-to-open row on phones. */
-function ServiceCard({ n, t, i }: { n: string; t: string; i: string[] }) {
-  const [open, setOpen] = useState(n === "01");
-  return (
-    <div className="service group min-w-0 border-t border-ink/80 py-5 md:pb-0 md:pt-6">
-      <p className="font-mono text-[11px] text-gold-deep mb-3 max-md:hidden">{n}</p>
-      <h3 className="font-display text-xl font-light leading-snug max-md:hidden md:text-2xl">{t}</h3>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-4 text-left font-display text-xl font-light leading-snug md:hidden">
-        {t}
-        <PlusIcon open={open} />
-      </button>
-      <div className={`${collapse(open)} md:visible md:grid-rows-[1fr]`}>
-        <div className="min-h-0 overflow-hidden">
-          <ul className="space-y-2 pt-5">
-            {i.map((x) => (
-              <li key={x} className="flex gap-3 text-[14px] text-ink-soft">
-                <span className="mt-2 size-1 rounded-full bg-emerald shrink-0" />
-                {x}
-              </li>
-            ))}
-          </ul>
-          <a href={wa(`Hello HealthBrand Studio, I'd like to ask about ${t}.`)} target="_blank" rel="noreferrer" className="link-line mt-4 inline-block py-1 text-[13px] text-emerald">
-            Ask about this service <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-          </a>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -930,8 +878,14 @@ function BrandMark({ className = "" }: { className?: string }) {
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [overHero, setOverHero] = useState(true);
+  const dark = overHero && !open;
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12);
+    const on = () => {
+      setScrolled(window.scrollY > 12);
+      const hero = document.querySelector(".hero");
+      setOverHero(!!hero && hero.getBoundingClientRect().bottom > 72);
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -944,7 +898,9 @@ function SiteHeader() {
   return (
     <header
       className={`sticky top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
-        scrolled || open ? "glass-deep border-b border-line shadow-[0_6px_24px_-18px_color-mix(in_oklab,var(--ink)_45%,transparent)]" : "glass-deep border-b border-transparent"
+dark
+          ? `border-b text-paper ${scrolled ? "border-paper/10 bg-emerald-deep/95" : "border-transparent"}`
+          : "glass-deep border-b border-line shadow-[0_6px_24px_-18px_color-mix(in_oklab,var(--ink)_45%,transparent)]"
       }`}
     >
       <div
@@ -953,17 +909,17 @@ function SiteHeader() {
         }`}
       >
         <a href="#" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
-          <BrandMark className={`transition-all duration-300 ${scrolled ? "size-6" : "size-7"}`} />
+          <BrandMark className={`transition-all duration-300 ${scrolled ? "size-8" : "size-9"} ${dark ? "rounded-lg bg-paper p-1" : "p-0.5"}`} />
           <span className="truncate font-display text-lg font-medium tracking-tight">HealthBrand</span>
-          <Label className="hidden !tracking-[0.25em] xl:inline">Studio</Label>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] opacity-60 xl:inline">Studio</span>
         </a>
-        <nav className="hidden min-w-0 items-center justify-center gap-4 text-[11px] text-ink-soft lg:flex lg:gap-5 lg:text-[12px] xl:gap-8 xl:text-[13px]">
+        <nav className="hidden min-w-0 items-center justify-center gap-4 text-[11px] opacity-80 lg:flex lg:gap-5 lg:text-[12px] xl:gap-8 xl:text-[13px]">
           {NAV.map(([l, h]) => (
-            <a key={h} href={h} className="link-line hover:text-ink">{l}</a>
+            <a key={h} href={h} className="link-line">{l}</a>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <a href={WA_DEFAULT} target="_blank" rel="noreferrer" className="hidden shrink-0 rounded-full bg-emerald px-4 py-2.5 text-[12px] font-medium leading-tight text-paper transition-colors hover:bg-emerald-deep sm:inline-block">
+          <a href={WA_DEFAULT} target="_blank" rel="noreferrer" className={`hidden shrink-0 rounded-full px-5 py-2.5 text-[12px] font-medium leading-tight sm:inline-block ${dark ? "bg-paper text-ink" : "bg-emerald text-paper hover:bg-emerald-deep"}`}>
             Start a Conversation
           </a>
           <button
@@ -971,10 +927,10 @@ function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="relative size-10 shrink-0 rounded-full border border-line lg:hidden"
+            className="relative size-10 shrink-0 rounded-full border border-current/30 lg:hidden"
           >
-            <span className={`absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 bg-ink transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-[4px]"}`} />
-            <span className={`absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 bg-ink transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-[4px]"}`} />
+            <span className={`absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 bg-current transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-[4px]"}`} />
+            <span className={`absolute left-1/2 top-1/2 h-px w-4 -translate-x-1/2 bg-current transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-[4px]"}`} />
           </button>
         </div>
       </div>

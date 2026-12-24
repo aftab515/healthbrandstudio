@@ -30,7 +30,7 @@ export const Route = createFileRoute("/consultation")({
       },
       {
         property: "og:image",
-        content: "https://aftab515.github.io/healthbrandstudio/og-cover.png",
+        content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg",
       },
       {
         property: "og:image:alt",
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/consultation")({
       },
       {
         name: "twitter:image",
-        content: "https://aftab515.github.io/healthbrandstudio/og-cover.png",
+        content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg",
       },
     ],
 
