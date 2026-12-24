@@ -141,7 +141,10 @@
   animation-delay: 300ms;
 }
 
-/* Premium motion layer */
+/*
+ * Animations. They only use transform, opacity and similar cheap properties where possible,
+ * and the prefers-reduced-motion block at the end of this section switches them off.
+ */
 main :is(h1, h2) {
   overflow-wrap: normal;
 }

@@ -88,6 +88,7 @@ export const Route = createFileRoute("/consultation")({
   component: ConsultationPage,
 });
 
+// Choices in the two dropdowns of the form.
 const ROLES = ["Doctor / Healthcare Professional", "Clinic", "Hospital", "Healthcare Brand", "Other"];
 const TOPICS = [
   "Social Media Management",
@@ -102,8 +103,10 @@ const TOPICS = [
 
 type Form = { name: string; phone: string; email: string; org: string; role: string; topic: string; notes: string };
 const EMPTY: Form = { name: "", phone: "", email: "", org: "", role: "", topic: "", notes: "" };
+/** 0 details, 1 review, 2 payment, 3 waiting for verification. */
 type Step = 0 | 1 | 2 | 3;
 
+/** Returns an error message for each field that needs fixing. Empty means the form is fine. */
 function validate(f: Form) {
   const e: Partial<Record<keyof Form, string>> = {};
   if (f.name.trim().length < 2) e.name = "Please enter your full name.";
@@ -116,6 +119,10 @@ function validate(f: Form) {
   return e;
 }
 
+/**
+ * WhatsApp message sent with the payment screenshot. The site stores nothing,
+ * so every detail the client typed has to be in here to reach us.
+ */
 function proofMessage(f: Form) {
   const amount = CONSULTATION.fee ?? "As confirmed with HealthBrand Studio";
   return [
@@ -134,6 +141,7 @@ function proofMessage(f: Form) {
   ].join("\n");
 }
 
+/** WhatsApp message asking for the fee. Only used while no fee is set in consultation-config.ts. */
 function feeMessage(f: Form) {
   return [
     "Hello HealthBrand Studio, I'd like to book a consultation. Please confirm the fee.",

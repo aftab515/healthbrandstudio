@@ -7,18 +7,22 @@ import hospital from "@/assets/clips/hospital.webp";
 import { Clip, type ClipName } from "@/components/clip";
 import { ReelGallery } from "@/components/reel-gallery";
 import { ServiceStack } from "@/components/service-stack";
+import { CONSULTATION } from "@/lib/consultation-config";
 import dentalClinic from "@/assets/dental-clinic.webp";
 import logoAsset from "@/assets/hbs-mark.webp";
 
-const WA_NUMBER = "923007920009";
-const WA_DISPLAY = "+92 300 792 0009";
+// The phone number and email live in consultation-config.ts, so both pages always show the same ones.
+const WA_NUMBER = CONSULTATION.whatsappNumber;
+const WA_DISPLAY = CONSULTATION.whatsappDisplay;
+const EMAIL = CONSULTATION.email;
 const INSTAGRAM = "https://www.instagram.com/healthbrandofficial/";
-const EMAIL = "healthbrandofficial@gmail.com";
+/** A WhatsApp link that opens a chat with this message already typed. */
 const wa = (msg: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 const WA_DEFAULT = wa(
   "Hello HealthBrand Studio, I'd like to discuss digital branding for my healthcare practice.",
 );
 
+// Page title, Google description, link preview and business details for search engines.
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -71,6 +75,9 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/* ---------- Page text: edit the words on the homepage here ---------- */
+
+// "Built exclusively for healthcare" cards. Their pictures are set in the same order in Index below.
 const audiences = [
   {
     t: "Doctors & Specialists",
@@ -87,6 +94,7 @@ const audiences = [
   },
 ];
 
+// Names in the moving gold band.
 const specialties = [
   "Pediatricians",
   "Gynecologists",
@@ -99,6 +107,7 @@ const specialties = [
   "Skin & Hair Clinics",
 ];
 
+// The six service panels. Colours and pictures are in components/service-stack.tsx, in the same order.
 const services = [
   {
     n: "01",
@@ -179,6 +188,7 @@ const services = [
   },
 ];
 
+// Example Instagram grid in Concept 01.
 const feedTiles = [
   ["Fever: what to watch", "bg-emerald text-paper"],
   ["First foods", "bg-sand"],
@@ -197,6 +207,7 @@ const feedTiles = [
   ["Play and learn", "bg-emerald text-paper"],
 ] as const;
 
+// "Seven steps" list.
 const process = [
   ["Discovery", "We understand your practice, services, audience, goals and existing digital presence."],
   ["Strategy", "We determine positioning, content direction and digital communication strategy."],
@@ -207,6 +218,7 @@ const process = [
   ["Improvement", "We review performance and continuously improve the strategy."],
 ];
 
+// Questions and answers. Keep them free of promises about patients, leads or revenue.
 const faqs = [
   [
     "Who do you work with?",
@@ -234,6 +246,9 @@ const faqs = [
   ],
 ] as const;
 
+/* ---------- Small building blocks ---------- */
+
+/** Small capital-letter line above headings. */
 const Label = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
   <span
     className={`font-mono text-[10px] uppercase tracking-[0.2em] text-ink-soft ${className}`}
@@ -242,6 +257,7 @@ const Label = ({ children, className = "" }: { children: ReactNode; className?: 
   </span>
 );
 
+/** Phone frame around example content. */
 function Phone({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
@@ -290,6 +306,8 @@ function ReelScreen({ clip, title, captions, start, length }: { clip: ClipName; 
     </div>
   );
 }
+
+/* ---------- The homepage, section by section ---------- */
 
 function Index() {
   usePageMotion();
@@ -756,6 +774,7 @@ function ConsultationLink({ className, children }: { className: string; children
   );
 }
 
+/** Classes that open and close an answer smoothly. Closed text stays in the page for Google. */
 const collapse = (open: boolean) =>
   `grid transition-[grid-template-rows,visibility] duration-500 ease-[cubic-bezier(0.22,0.8,0.2,1)] ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr] invisible"}`;
 
@@ -853,6 +872,7 @@ function ConceptHead({ n, cat, t, small }: { n: string; cat: string; t: string; 
   );
 }
 
+// Menu links, also used in the footer. Each one points to a section id.
 const NAV = [
   ["Services", "#services"],
   ["Workflow", "#workflow"],
@@ -875,6 +895,7 @@ function BrandMark({ className = "" }: { className?: string }) {
   );
 }
 
+/** Sticky menu bar: light text over the dark hero, dark text on the rest of the page. */
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -954,6 +975,7 @@ dark
 const SLIDE_W = 190;
 const SLIDE_GAP = 12;
 
+/** Swipeable example carousel. Wide screens show all slides side by side instead. */
 function EduCarousel({ slides }: { slides: ReactNode[] }) {
   const [i, setI] = useState(0);
   const [drag, setDrag] = useState(0);
