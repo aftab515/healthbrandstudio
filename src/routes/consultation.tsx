@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CONSULTATION, feeLabel } from "@/lib/consultation-config";
 
 export const Route = createFileRoute("/consultation")({
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/consultation")({
       },
       {
         property: "og:image",
-        content: "https://aftab515.github.io/healthbrandstudio/social-share.png",
+        content: "https://aftab515.github.io/healthbrandstudio/og-cover.png",
       },
       {
         property: "og:image:alt",
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/consultation")({
       },
       {
         name: "twitter:image",
-        content: "https://aftab515.github.io/healthbrandstudio/social-share.png",
+        content: "https://aftab515.github.io/healthbrandstudio/og-cover.png",
       },
     ],
 
@@ -123,10 +123,24 @@ function proofMessage(f: Form) {
     "",
     `Name: ${f.name.trim()}`,
     `Organization/Practice: ${f.org.trim()}`,
+    `I am a: ${f.role}`,
+    `Phone / WhatsApp: ${f.phone.trim()}`,
+    `Email: ${f.email.trim()}`,
     `Consultation: ${f.topic}`,
+    ...(f.notes.trim() ? [`Looking for: ${f.notes.trim()}`] : []),
     `Amount: ${amount}`,
     "",
     `Easypaisa payment has been sent to ${CONSULTATION.easypaisa.accountNumber}. I'll attach the payment screenshot here for verification.`,
+  ].join("\n");
+}
+
+function feeMessage(f: Form) {
+  return [
+    "Hello HealthBrand Studio, I'd like to book a consultation. Please confirm the fee.",
+    "",
+    `Name: ${f.name.trim()}`,
+    `Organization/Practice: ${f.org.trim()}`,
+    `Consultation: ${f.topic}`,
   ].join("\n");
 }
 
@@ -148,6 +162,19 @@ function ConsultationPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
+  // Runs after the invalid fields have rendered, so the first failed submit also moves focus.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [failedSubmits, setFailedSubmits] = useState(0);
+  useEffect(() => {
+    if (failedSubmits) formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+  }, [failedSubmits]);
+
+  const [back, setBack] = useState(false);
+  const goTo = (next: Step) => {
+    setBack(next < step);
+    setStep(next);
+  };
+
   const set = (k: keyof Form) => (v: string) => {
     setForm((f) => ({ ...f, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
@@ -157,8 +184,8 @@ function ConsultationPage() {
     ev.preventDefault();
     const e = validate(form);
     setErrors(e);
-    if (Object.keys(e).length === 0) setStep(1);
-    else document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+    if (Object.keys(e).length === 0) goTo(1);
+    else setFailedSubmits((n) => n + 1);
   };
 
   const copy = async () => {
@@ -177,11 +204,12 @@ function ConsultationPage() {
   };
 
   const waProof = `https://wa.me/${CONSULTATION.whatsappNumber}?text=${encodeURIComponent(proofMessage(form))}`;
+  const waFee = `https://wa.me/${CONSULTATION.whatsappNumber}?text=${encodeURIComponent(feeMessage(form))}`;
   const progressIdx = step === 0 ? 0 : step === 1 ? 0 : step === 2 ? 1 : 2;
 
   return (
     <div className="min-h-screen bg-paper text-ink font-body antialiased overflow-x-clip">
-      <header className="sticky top-0 z-50 glass-deep border-x-0 border-t-0">
+      <header className="sticky top-0 z-50 glass-deep border-b border-line">
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 md:px-8 h-14 flex items-center justify-between gap-3">
           <Link to="/" className="font-display text-lg tracking-tight">HealthBrand <span className="text-ink-soft">Studio</span></Link>
           <Link to="/" className="text-[13px] text-ink-soft hover:text-ink transition-colors">← Back to website</Link>
@@ -193,7 +221,9 @@ function ConsultationPage() {
         <ol className="mb-10 grid grid-cols-3 gap-2" aria-label="Booking progress">
           {["Details", "Payment", "Verification"].map((s, i) => (
             <li key={s} className="flex flex-col gap-2">
-              <span className={`h-[3px] rounded-full transition-colors duration-500 ${i <= progressIdx ? "bg-emerald" : "bg-line"}`} />
+              <span className="h-[3px] overflow-hidden rounded-full bg-line">
+                <span className={`block h-full origin-left rounded-full bg-emerald transition-transform duration-700 ease-out ${i <= progressIdx ? "" : "scale-x-0"}`} />
+              </span>
               <span className={`font-mono text-[10px] uppercase tracking-[0.18em] ${i === progressIdx ? "text-emerald" : "text-ink-soft"}`}>
                 {s}
               </span>
@@ -201,7 +231,7 @@ function ConsultationPage() {
           ))}
         </ol>
 
-        <div key={step} className="rise">
+        <div key={step} className={back ? "step-back" : "step-next"}>
           {step === 0 && (
             <>
               <div className="flex items-center gap-3 mb-5"><span className="h-px w-7 bg-gold" /><Label>Consultation</Label></div>
@@ -213,7 +243,7 @@ function ConsultationPage() {
                 <span className="size-1.5 rounded-full bg-gold" /> Consultations are confirmed after payment verification.
               </p>
 
-              <form onSubmit={submitDetails} noValidate className="mt-10 rounded-3xl border border-line bg-card/70 p-5 sm:p-8 shadow-[0_20px_50px_-35px_color-mix(in_oklab,var(--ink)_40%,transparent)]">
+              <form ref={formRef} onSubmit={submitDetails} noValidate className="mt-10 rounded-3xl border border-line bg-card/70 p-5 sm:p-8 shadow-[0_20px_50px_-35px_color-mix(in_oklab,var(--ink)_40%,transparent)]">
                 <p className="font-display text-2xl font-light mb-6">Tell us about yourself</p>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Full Name" err={errors.name}>
@@ -273,8 +303,8 @@ function ConsultationPage() {
                   ))}
                 </dl>
                 <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-                  <button onClick={() => setStep(0)} className="rounded-full border border-ink/20 px-6 py-4 text-sm hover:border-ink">← Edit details</button>
-                  <button onClick={() => setStep(2)} className="bg-emerald text-paper rounded-full px-8 py-4 text-sm font-medium hover:bg-emerald-deep">Continue to Payment →</button>
+                  <button onClick={() => goTo(0)} className="rounded-full border border-ink/20 px-6 py-4 text-sm hover:border-ink">← Edit details</button>
+                  <button onClick={() => goTo(2)} className="bg-emerald text-paper rounded-full px-8 py-4 text-sm font-medium hover:bg-emerald-deep">Continue to Payment →</button>
                 </div>
               </div>
             </>
@@ -306,6 +336,11 @@ function ConsultationPage() {
                     <dd className="mt-1 text-lg">{feeLabel()}</dd>
                   </div>
                 </dl>
+                {!CONSULTATION.fee && (
+                  <a href={waFee} target="_blank" rel="noreferrer" className="shine mt-5 block rounded-full bg-gold px-6 py-3.5 text-center text-sm font-medium text-ink sm:inline-block">
+                    First, confirm the fee on WhatsApp →
+                  </a>
+                )}
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <button onClick={copy} className="rounded-full bg-paper text-ink px-6 py-3.5 text-sm font-medium hover:bg-paper-deep">
                     Copy Account Number
@@ -339,13 +374,13 @@ function ConsultationPage() {
                   href={waProof}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => { setProofSent(true); setStep(3); }}
+                  onClick={() => { setProofSent(true); goTo(3); }}
                   className="mt-6 block rounded-full bg-emerald text-paper px-6 py-4 text-center text-sm font-medium hover:bg-emerald-deep"
                 >
                   I've Paid — Send Payment Proof on WhatsApp →
                 </a>
               </div>
-              <button onClick={() => setStep(1)} className="mt-6 text-[13px] text-ink-soft hover:text-ink">← Back to review</button>
+              <button onClick={() => goTo(1)} className="mt-6 text-[13px] text-ink-soft hover:text-ink">← Back to review</button>
             </>
           )}
 
@@ -377,7 +412,7 @@ function ConsultationPage() {
                 <a href={`mailto:${CONSULTATION.email}`} className="text-emerald underline underline-offset-4 break-all">{CONSULTATION.email}</a>
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <button onClick={() => setStep(2)} className="rounded-full border border-ink/20 px-6 py-4 text-sm hover:border-ink">← Payment details</button>
+                <button onClick={() => goTo(2)} className="rounded-full border border-ink/20 px-6 py-4 text-sm hover:border-ink">← Payment details</button>
                 <Link to="/" className="rounded-full border border-ink/20 px-6 py-4 text-center text-sm hover:border-ink">Return to website</Link>
               </div>
             </>
@@ -393,7 +428,7 @@ function Field({ label, err, children }: { label: string; err?: string | undefin
     <label className="block">
       <Label>{label}</Label>
       {children}
-      {err && <span className="mt-1.5 block text-[13px] text-destructive">{err}</span>}
+      {err && <span className="caption-in mt-1.5 block text-[13px] text-destructive">{err}</span>}
     </label>
   );
 }

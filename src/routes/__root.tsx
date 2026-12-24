@@ -12,7 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import faviconUrl from "@/assets/HBS transparent.png";
+
+const publicUrl = (file: string) => `${import.meta.env.BASE_URL}${file}`;
 
 function NotFoundComponent() {
   return (
@@ -92,6 +93,10 @@ export const Route = createRootRouteWithContext<{
         content: "width=device-width, initial-scale=1",
       },
       {
+        name: "theme-color",
+        content: "#faf6ef",
+      },
+      {
         title: "HealthBrand Studio — Healthcare Digital Branding",
       },
       {
@@ -137,8 +142,12 @@ export const Route = createRootRouteWithContext<{
       },
       {
         rel: "icon",
-        href: faviconUrl,
+        href: publicUrl("favicon.png"),
         type: "image/png",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: publicUrl("apple-touch-icon.png"),
       },
     ],
   }),

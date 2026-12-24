@@ -35,6 +35,7 @@
   --color-emerald: var(--emerald);
   --color-emerald-deep: var(--emerald-deep);
   --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -76,6 +77,8 @@
   --emerald: oklch(0.33 0.055 172);
   --emerald-deep: oklch(0.25 0.045 175);
   --gold: oklch(0.74 0.105 78);
+  /* Gold for small text on light backgrounds, where --gold is too pale to read. */
+  --gold-deep: oklch(0.52 0.09 75);
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -140,12 +143,18 @@
 
 /* Premium motion layer */
 header {
-  animation: rise 600ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  animation: drop 700ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -100%;
+  }
 }
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(28px);
   transition:
     opacity 700ms cubic-bezier(0.22, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
     transform 700ms cubic-bezier(0.22, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
@@ -154,21 +163,6 @@ header {
   opacity: 1;
   transform: none;
 }
-.reveal-img {
-  opacity: 0;
-  transform: scale(1.04);
-  transition:
-    opacity 900ms ease-out,
-    transform 1200ms cubic-bezier(0.22, 0.8, 0.2, 1);
-}
-.reveal-img.is-visible {
-  opacity: 1;
-  transform: scale(1);
-}
-.overflow-hidden:hover > img.is-visible {
-  transform: scale(1.03);
-}
-
 main a.rounded-full,
 header a.rounded-full,
 main button {
@@ -195,34 +189,342 @@ html {
   scroll-padding-top: 72px;
 }
 
+/* Headline words slide up from behind a line. */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.12em 0.06em 0.2em;
+  margin: -0.12em -0.06em -0.2em;
+  vertical-align: top;
+}
+.word > span {
+  display: inline-block;
+}
+.words-now .word > span,
+.motion h2.in .word > span {
+  animation: word-up 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms) both;
+}
+.motion main h2:not(.in) .word > span {
+  opacity: 0;
+}
+@keyframes word-up {
+  from {
+    transform: translateY(115%) rotate(4deg);
+  }
+}
+
+/* Children of [data-seq] appear one after another. usePageMotion sets --i. */
+.motion [data-seq]:not(.in) > * {
+  opacity: 0;
+}
+.motion [data-seq].in > * {
+  animation: seq-in 600ms cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--i) * var(--gap, 90ms)) backwards;
+}
+.motion [data-seq="fast"] {
+  --gap: 28ms;
+}
+.motion [data-seq="path"] {
+  --gap: 260ms;
+}
+.motion [data-seq="grow"].in > * {
+  animation-name: grow-in;
+}
+@keyframes seq-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+@keyframes grow-in {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.motion [data-seq="path"].in .pill {
+  animation: light-up 1100ms ease-out calc(var(--i) * 260ms + 200ms) backwards;
+}
+@keyframes light-up {
+  40% {
+    border-color: var(--gold);
+    background: color-mix(in oklab, var(--gold) 28%, transparent);
+  }
+}
+.arrow {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    translate: 4px 0;
+  }
+}
+
+/* Hero artwork */
+.draw-x {
+  transform-origin: left;
+  animation: draw-x 900ms cubic-bezier(0.22, 0.8, 0.2, 1) 200ms both;
+}
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hero-panel {
+  animation: panel-in 1200ms cubic-bezier(0.22, 0.8, 0.2, 1) 250ms both;
+}
+@keyframes panel-in {
+  from {
+    clip-path: inset(100% 0 0 0 round 40px);
+  }
+  to {
+    clip-path: inset(0 round 32px);
+  }
+}
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+.float-late {
+  animation-delay: -3.5s;
+}
+@keyframes float {
+  50% {
+    translate: 0 -12px;
+  }
+}
+.tilt {
+  transition: transform 600ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.tilt-near {
+  transform: perspective(900px) rotateY(calc(var(--mx, 0) * 10deg)) rotateX(calc(var(--my, 0) * -8deg));
+}
+.tilt-far {
+  transform: translate(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 22px));
+}
+.ken-burns {
+  animation: ken-burns 14s ease-in-out infinite alternate;
+}
+@keyframes ken-burns {
+  to {
+    transform: scale(1.1) translateY(-1.5%);
+  }
+}
+.caption-in {
+  animation: caption-in 450ms ease-out both;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A light sweep: on hover for links, by itself every few seconds elsewhere. */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.28) 50%, transparent 60%);
+  transform: translateX(-100%);
+}
+a.shine:hover::after {
+  transform: translateX(100%);
+  transition: transform 800ms ease;
+}
+div.shine::after {
+  animation: sweep 6s ease-in-out 2s infinite;
+}
+@keyframes sweep {
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Moving list of specialties */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Scroll-linked: --scroll and --p come from usePageMotion. */
+.scroll-progress {
+  transform: scaleX(var(--scroll, 0));
+  transform-origin: left;
+}
+.parallax {
+  transform: scale(1.14) translateY(calc(var(--p, 0) * 5%));
+}
+.fill-line::before,
+.fill-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--line);
+}
+.fill-line::after {
+  background: var(--gold);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+
+.service {
+  position: relative;
+}
+.service::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.service:hover::before {
+  transform: scaleX(1);
+}
+.link-line {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 400ms ease,
+    color 250ms ease;
+}
+.link-line:hover {
+  background-size: 100% 1px;
+}
+
+/* Video edit mock-up */
+.playhead {
+  animation: playhead 9s linear infinite;
+}
+@keyframes playhead {
+  to {
+    transform: translateX(100%);
+  }
+}
+.scrub {
+  transform-origin: left;
+  animation: draw-x 9s linear infinite;
+}
+
+.glow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.glow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40%;
+  background:
+    radial-gradient(closest-side at 32% 40%, color-mix(in oklab, var(--gold) 26%, transparent), transparent 70%),
+    radial-gradient(closest-side at 70% 65%, color-mix(in oklab, var(--accent-soft) 24%, transparent), transparent 70%);
+  animation: glow 16s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    transform: translate(-8%, -4%);
+  }
+  to {
+    transform: translate(10%, 6%) scale(1.1);
+  }
+}
+
+.menu-open .menu-item {
+  animation: seq-in 450ms cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--i) * 50ms + 60ms) backwards;
+}
+
+/* Booking steps slide forwards or backwards. */
+.step-next {
+  animation: step-next 550ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+.step-back {
+  animation: step-back 550ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+@keyframes step-next {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+
+/* Cross-fade between the homepage and the consultation page (defaultViewTransition in router.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 350ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+  .marquee {
+    mask-image: none;
+  }
+  .marquee-track {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .marquee-track[aria-hidden],
+  .playhead {
+    display: none;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
   html {
     scroll-behavior: auto;
   }
-  .reveal,
-  .reveal-img {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @utility glass {
-  background: color-mix(in oklab, white 42%, transparent);
+  background: color-mix(in oklab, white 74%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid color-mix(in oklab, white 55%, transparent);
 }
 
 @utility glass-deep {
-  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  background: color-mix(in oklab, var(--paper) 97%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid color-mix(in oklab, var(--ink) 6%, transparent);
 }
