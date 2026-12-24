@@ -35,6 +35,7 @@
   --color-emerald: var(--emerald);
   --color-emerald-deep: var(--emerald-deep);
   --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -76,6 +77,8 @@
   --emerald: oklch(0.33 0.055 172);
   --emerald-deep: oklch(0.25 0.045 175);
   --gold: oklch(0.74 0.105 78);
+  /* Gold for small text on light backgrounds, where --gold is too pale to read. */
+  --gold-deep: oklch(0.52 0.09 75);
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -138,14 +141,26 @@
   animation-delay: 300ms;
 }
 
-/* Premium motion layer */
+/*
+ * Animations. They only use transform, opacity and similar cheap properties where possible,
+ * and the prefers-reduced-motion block at the end of this section switches them off.
+ */
+main :is(h1, h2) {
+  overflow-wrap: normal;
+}
 header {
-  animation: rise 600ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  animation: drop 700ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -100%;
+  }
 }
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(28px);
   transition:
     opacity 700ms cubic-bezier(0.22, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
     transform 700ms cubic-bezier(0.22, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
@@ -154,21 +169,6 @@ header {
   opacity: 1;
   transform: none;
 }
-.reveal-img {
-  opacity: 0;
-  transform: scale(1.04);
-  transition:
-    opacity 900ms ease-out,
-    transform 1200ms cubic-bezier(0.22, 0.8, 0.2, 1);
-}
-.reveal-img.is-visible {
-  opacity: 1;
-  transform: scale(1);
-}
-.overflow-hidden:hover > img.is-visible {
-  transform: scale(1.03);
-}
-
 main a.rounded-full,
 header a.rounded-full,
 main button {
@@ -195,34 +195,480 @@ html {
   scroll-padding-top: 72px;
 }
 
+/* Headline words slide up from behind a line. */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.12em 0.06em 0.2em;
+  margin: -0.12em -0.06em -0.2em;
+  vertical-align: top;
+}
+.word > span {
+  display: inline-block;
+}
+.words-now .word > span,
+.motion h2.in .word > span {
+  animation: word-up 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms) both;
+}
+.motion main h2:not(.in) .word > span {
+  opacity: 0;
+}
+@keyframes word-up {
+  from {
+    transform: translateY(115%) rotate(4deg);
+  }
+}
+
+/* Children of [data-seq] appear one after another. usePageMotion sets --i. */
+.motion [data-seq]:not(.in) > * {
+  opacity: 0;
+}
+.motion [data-seq].in > * {
+  animation: seq-in 600ms cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--i) * var(--gap, 90ms)) backwards;
+}
+.motion [data-seq="fast"] {
+  --gap: 28ms;
+}
+.motion [data-seq="path"] {
+  --gap: 260ms;
+}
+.motion [data-seq="grow"].in > * {
+  animation-name: grow-in;
+}
+@keyframes seq-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+@keyframes grow-in {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.motion [data-seq="path"].in .pill {
+  animation: light-up 1100ms ease-out calc(var(--i) * 260ms + 200ms) backwards;
+}
+@keyframes light-up {
+  40% {
+    border-color: var(--gold);
+    background: color-mix(in oklab, var(--gold) 28%, transparent);
+  }
+}
+.arrow {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    translate: 4px 0;
+  }
+}
+
+/* Hero artwork */
+.draw-x {
+  transform-origin: left;
+  animation: draw-x 900ms cubic-bezier(0.22, 0.8, 0.2, 1) 200ms both;
+}
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.caption-in {
+  animation: caption-in 450ms ease-out both;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A light sweep: on hover for links, by itself every few seconds elsewhere. */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.28) 50%, transparent 60%);
+  transform: translateX(-100%);
+}
+a.shine:hover::after {
+  transform: translateX(100%);
+  transition: transform 800ms ease;
+}
+div.shine::after {
+  animation: sweep 6s ease-in-out 2s infinite;
+}
+@keyframes sweep {
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Curved row of playing reels in the hero */
+.gallery {
+  --card: clamp(176px, 21vw, 340px);
+  --step: calc(var(--card) * 1.08);
+  margin-top: clamp(1rem, 2vw, 2rem);
+  padding-block: 1.5rem 3rem;
+  overflow: hidden;
+  perspective: 1300px;
+  animation: gallery-in 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 350ms both;
+}
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+    transform: translateY(120px);
+  }
+}
+.gallery-track {
+  position: relative;
+  height: calc(var(--card) * 1.6);
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.gallery-track:active {
+  cursor: grabbing;
+}
+.gallery-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--card);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--emerald);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7);
+  backface-visibility: hidden;
+}
+
+/* Gold band under the hero */
+.band {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  width: 104%;
+  margin: -1.25rem 0 0 -2%;
+  overflow: hidden;
+  rotate: -1.4deg;
+}
+.band .marquee-track {
+  --gap-x: 1.5rem;
+  gap: var(--gap-x);
+  padding-right: var(--gap-x);
+}
+@media (min-width: 640px) {
+  .band .marquee-track {
+    --gap-x: 2.5rem;
+  }
+}
+.cross {
+  width: 0.55em;
+  aspect-ratio: 1;
+  background:
+    linear-gradient(var(--emerald), var(--emerald)) center / 100% 32% no-repeat,
+    linear-gradient(var(--emerald), var(--emerald)) center / 32% 100% no-repeat;
+  animation: spin 9s linear infinite;
+}
+
+/* Audience photos: the one you point at opens up */
+.audience {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 14rem;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--emerald);
+}
+.audience img,
+.audience video {
+  transition: scale 900ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.audience:hover img,
+.audience:hover video {
+  scale: 1.06;
+}
+@media (min-width: 640px) {
+  .audience {
+    height: 22rem;
+  }
+}
+@media (min-width: 1024px) {
+  .audience {
+    height: auto;
+    flex: 1 1 0;
+    transition: flex-grow 700ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+  .audience:hover,
+  .audience:first-child {
+    flex-grow: 2.3;
+  }
+  .audience:hover ~ .audience,
+  :has(> .audience:hover) > .audience:first-child:not(:hover) {
+    flex-grow: 1;
+  }
+  /* Fixed width, so the text doesn't reflow while its card opens. */
+  .audience-text {
+    width: 20rem;
+    transition: opacity 400ms ease;
+  }
+  .audience:not(:first-child, :hover) .audience-text,
+  :has(> .audience:hover) > .audience:first-child:not(:hover) .audience-text {
+    opacity: 0;
+  }
+}
+
+/* Service panels pile up. Short screens skip the pinning, so nothing gets cut off. */
+.stack-panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 28px;
+  box-shadow: 0 -18px 50px -30px rgb(0 0 0 / 0.45);
+}
+@media (min-height: 660px) {
+  .stack-panel {
+    position: sticky;
+    top: calc(68px + var(--i) * 9px);
+  }
+}
+@media (min-width: 640px) {
+  .stack-panel {
+    padding: 2.5rem;
+    border-radius: 36px;
+  }
+}
+@media (min-width: 1024px) {
+  .stack-panel {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 3rem;
+    height: min(600px, calc(100vh - 150px));
+    min-height: 480px;
+    padding: 3rem;
+  }
+}
+.pulse-cell {
+  animation: pulse-cell 4s ease-in-out calc(var(--i) * 180ms) infinite;
+}
+@keyframes pulse-cell {
+  50% {
+    scale: 0.9;
+    opacity: 0.75;
+  }
+}
+.fan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.fan-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 78%;
+  aspect-ratio: 4 / 5;
+  padding: 0.75rem;
+  overflow-wrap: normal;
+  border-radius: 16px;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.5);
+  animation: fan 5s ease-in-out infinite alternate;
+}
+@keyframes fan {
+  from {
+    transform: translateX(calc(var(--i) * 48%)) rotate(calc(var(--i) * 6deg));
+  }
+  to {
+    transform: translateX(calc(var(--i) * 88%)) rotate(calc(var(--i) * 12deg));
+  }
+}
+
+/* Contact footage fades into the background */
+.contact-clip {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(100%, 760px);
+  opacity: 0.2;
+  mask-image: linear-gradient(90deg, transparent, black 70%);
+}
+@media (min-width: 1024px) {
+  .contact-clip {
+    opacity: 0.42;
+  }
+}
+
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  animation: marquee 38s linear infinite;
+}
+.band:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Scroll-linked: --scroll and --p come from usePageMotion. */
+.scroll-progress {
+  transform: scaleX(var(--scroll, 0));
+  transform-origin: left;
+}
+.parallax {
+  transform: scale(1.14) translateY(calc(var(--p, 0) * 5%));
+}
+.fill-line::before,
+.fill-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--line);
+}
+.fill-line::after {
+  background: var(--gold);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+
+.link-line {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 400ms ease,
+    color 250ms ease;
+}
+.link-line:hover {
+  background-size: 100% 1px;
+}
+
+/* Video edit mock-up */
+.playhead {
+  animation: playhead 9s linear infinite;
+}
+@keyframes playhead {
+  to {
+    transform: translateX(100%);
+  }
+}
+.scrub {
+  transform-origin: left;
+  animation: draw-x 9s linear infinite;
+}
+
+.glow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.glow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40%;
+  background:
+    radial-gradient(closest-side at 32% 40%, color-mix(in oklab, var(--gold) 26%, transparent), transparent 70%),
+    radial-gradient(closest-side at 70% 65%, color-mix(in oklab, var(--accent-soft) 24%, transparent), transparent 70%);
+  animation: glow 16s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    transform: translate(-8%, -4%);
+  }
+  to {
+    transform: translate(10%, 6%) scale(1.1);
+  }
+}
+
+.menu-open .menu-item {
+  animation: seq-in 450ms cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--i) * 50ms + 60ms) backwards;
+}
+
+/* Booking steps slide forwards or backwards. */
+.step-next {
+  animation: step-next 550ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+.step-back {
+  animation: step-back 550ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+@keyframes step-next {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+
+/* Cross-fade between the homepage and the consultation page (defaultViewTransition in router.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 350ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+  .marquee-track {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .band .marquee-track {
+    justify-content: center;
+    width: 100%;
+  }
+  .marquee-track[aria-hidden],
+  .playhead {
+    display: none;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
   html {
     scroll-behavior: auto;
   }
-  .reveal,
-  .reveal-img {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @utility glass {
-  background: color-mix(in oklab, white 42%, transparent);
+  background: color-mix(in oklab, white 74%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid color-mix(in oklab, white 55%, transparent);
 }
 
 @utility glass-deep {
-  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  background: color-mix(in oklab, var(--paper) 97%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid color-mix(in oklab, var(--ink) 6%, transparent);
 }

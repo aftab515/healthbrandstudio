@@ -11,6 +11,7 @@ export const getRouter = () => {
     basepath: import.meta.env.VITE_BASE_PATH || "/",
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    defaultViewTransition: true,
   });
 
   return router;
