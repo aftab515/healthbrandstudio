@@ -1,90 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CONSULTATION, feeLabel } from "@/lib/consultation-config";
+import { jsonLd, ORG_ID, pageMeta, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/consultation")({
   head: () => ({
-    meta: [
-      { title: "Healthcare Branding Consultation — HealthBrand Studio" },
-      {
-        name: "description",
-        content:
-          "Book a paid healthcare branding consultation to discuss social media, personal branding or content. Confirmation follows manual payment verification.",
-      },
-      {
-        property: "og:title",
-        content: "Healthcare Branding Consultation — HealthBrand Studio",
-      },
-      {
-        property: "og:description",
-        content:
-          "Book a paid healthcare branding consultation to discuss social media, personal branding or content. Confirmation follows manual payment verification.",
-      },
-      {
-        property: "og:type",
-        content: "website",
-      },
-      {
-        property: "og:url",
-        content: "https://aftab515.github.io/healthbrandstudio/consultation/",
-      },
-      {
-        property: "og:image",
-        content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg",
-      },
-      {
-        property: "og:image:alt",
-        content: "HealthBrand Studio — Healthcare Digital Branding Agency",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
-      {
-        name: "twitter:image",
-        content: "https://aftab515.github.io/healthbrandstudio/og-cover.jpg",
-      },
-    ],
-
+    ...pageMeta({
+      title: "Book a Healthcare Branding Consultation | HealthBrand Studio",
+      description:
+        "Book a paid branding consultation for your medical practice: social media, personal branding, content or clinic identity. Fee confirmed on WhatsApp first.",
+      path: "consultation/",
+    }),
     scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "WebPage",
-              "@id": "https://aftab515.github.io/healthbrandstudio/consultation/#webpage",
-              url: "https://aftab515.github.io/healthbrandstudio/consultation/",
-              name: "Healthcare Branding Consultation — HealthBrand Studio",
-              description: "Book a paid healthcare branding consultation to discuss social media, personal branding or content. Confirmation follows manual payment verification.",
-              mainEntity: { "@id": "https://aftab515.github.io/healthbrandstudio/consultation/#service" },
-            },
-            {
-              "@type": "Service",
-              "@id": "https://aftab515.github.io/healthbrandstudio/consultation/#service",
-              name: "Healthcare Branding Consultation",
-              url: "https://aftab515.github.io/healthbrandstudio/consultation/",
-              description: "Consultation about social media management, doctor personal branding, healthcare content and clinic or hospital brand identity.",
-              provider: {
-                "@type": "Organization",
-                "@id": "https://aftab515.github.io/healthbrandstudio/#organization",
-                name: "HealthBrand Studio",
-                url: "https://aftab515.github.io/healthbrandstudio/",
-              },
-            },
-          ],
-        }),
-      },
-    ],
-    links: [
-      {
-        rel: "canonical",
-        href: "https://aftab515.github.io/healthbrandstudio/consultation/",
-      },
+      jsonLd({
+        "@type": "Service",
+        "@id": `${SITE_URL}consultation/#service`,
+        name: "Healthcare Branding Consultation",
+        url: `${SITE_URL}consultation/`,
+        description:
+          "Consultation about social media management, doctor personal branding, healthcare content and clinic or hospital brand identity.",
+        provider: { "@type": "ProfessionalService", "@id": ORG_ID, name: SITE_NAME, url: SITE_URL },
+      }),
     ],
   }),
-
   component: ConsultationPage,
 });
 

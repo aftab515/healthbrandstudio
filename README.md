@@ -14,7 +14,10 @@ Every change on the `main` branch is published automatically through GitHub Page
 | What | File |
 | --- | --- |
 | Phone, WhatsApp, email, Easypaisa details, consultation fee | `src/lib/consultation-config.ts` |
-| Homepage text: services, steps, questions and answers | top of `src/routes/index.tsx` |
+| Homepage text: steps, questions and answers | top of `src/routes/index.tsx` |
+| Text of the six services, and their Google titles | `src/lib/services.ts` |
+| Site address and link preview | `src/lib/site.ts` |
+| Pages listed for Google | `public/sitemap.xml` |
 | Booking page | `src/routes/consultation.tsx` |
 | Moving row of reels at the top | `src/components/reel-gallery.tsx` |
 | Colours and pictures of the service panels | `src/components/service-stack.tsx` |
